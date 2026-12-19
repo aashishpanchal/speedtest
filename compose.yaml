@@ -1,0 +1,26 @@
+services:
+  speedtest:
+    build: .
+    image: speedtest:latest
+    # Use the machine's own network, so the network meters show its real
+    # traffic and the speed test has no NAT in the way. Linux only.
+    network_mode: host
+    # Listen on this machine only; "tailscale serve 8080" forwards to it.
+    command: ["-addr", "127.0.0.1:8080"]
+    volumes:
+      # For the OS name shown in the UI.
+      - /etc/os-release:/etc/os-release:ro
+      # An empty volume on the host's disk, used to read its usage.
+      - disk-probe:/host:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    # Limits. A much faster connection may need more CPU, or the
+    # test reads lower than the real speed.
+    mem_limit: 128m
+    memswap_limit: 128m # same as mem_limit: no swap
+    cpus: "0.5"
+
+volumes:
+  disk-probe:
